@@ -23,7 +23,7 @@
   <!-- Loaded without blocking the page: a slow or blocked font request can no longer delay main.js. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&family=Noto+Serif+Display:wght@300;400&display=swap" media="print" onload="this.media='all'">
 
-  <link rel="preload" as="image" href="assets/hero-art.png">
+  <link rel="preload" as="image" type="image/svg+xml" href="assets/hero-art.svg">
   <link rel="stylesheet" href="web.css">
   <script src="main.js" defer></script>
 
@@ -100,8 +100,8 @@
 
     <!-- ===== Home ===== -->
     <section class="hero" id="home" aria-labelledby="hero-title">
-      <!-- The poster behind the landing page: the tile at the sides (hero-fill.png) carries the rays past the
-           edges of the picture on wide screens, and the picture itself (hero-art.png) sits on top, centred. -->
+      <!-- The poster behind the landing page: the tile at the sides (hero-fill.svg) carries the rays past the
+           edges of the picture on wide screens, and the picture itself (hero-art.svg) sits on top, centred. -->
       <div class="hero__art" aria-hidden="true">
         <span class="hero__fill"></span>
         <span class="hero__poster"></span>
