@@ -1,0 +1,1002 @@
+/* Text can't be selected by default: no stray highlights from double-clicks or dragging,
+   which keeps the page looking clean. The -webkit- version is for Safari (iPhone, iPad, Mac). */
+* {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The few places where selecting is useful opt back in: the email address (so it can be
+   copied if no mail app is set up), form fields, code, and anything given the class "selectable". */
+input, textarea, pre, code, kbd, samp,
+pre *, code *,
+.selectable, .selectable *,
+.email__link {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ==========================================================================
+   Portfolio – style.css
+
+   1. Tokens          5. Hero (the poster)
+   2. Base            6. Sections
+   3. Loading screen  7. Lists (work, notes, achievements, social)
+   4. Header & nav    8. Connect, footer, motion preferences
+                      9. Crosshair cursor
+   ========================================================================== */
+
+
+/* 1. Tokens
+   ========================================================================== */
+:root {
+  --bg: #485893;          /* the poster's blue */
+  --text: #f4f1e8;        /* the poster's paper white, 6:1 on the blue */
+  --text-2: #dcdcdc;      /* secondary text, 5:1 on the blue */
+  --text-3: #d5d5d9;      /* tertiary text, 4.6:1 on the blue */
+  --line: rgba(244, 241, 232, 0.16);
+  --line-strong: rgba(244, 241, 232, 0.34);
+
+  --font-display: "Noto Serif Display", "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace;   /* same stack as the loading screen */
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-name: var(--font-body);   /* the big name on the landing page: a sans-serif, set at weight 800. Swap this one line to try another typeface. */
+
+  --pad: clamp(1.25rem, 5vw, 3.5rem);   /* page side padding */
+  --max: 72rem;                         /* content width */
+  --header-h: 4.25rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+
+/* 2. Base
+   ========================================================================== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  scrollbar-gutter: stable;           /* the page never shifts sideways when the scrollbar appears */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 241, 232, 0.45) #485893;   /* a slim scrollbar that matches the theme */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body.is-loading,
+body.menu-open { overflow: hidden; }
+
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+a { color: inherit; text-decoration: none; }
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+svg { display: block; }
+
+::selection { background: var(--text); color: var(--bg); }
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + var(--pad) * 2);
+  margin-inline: auto;
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2000;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+
+/* 3. Loading screen (grid of 0s and 1s)
+   ========================================================================== */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  color: var(--text-2);
+  transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* "press any key to skip": plain text in the last row of the grid (main.js positions it) */
+.loader__hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  margin: 0;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* When skipped, the loading screen fades away faster than it normally does */
+.loader.is-skipping {
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+/* Failsafe: if main.js never runs (wrong folder, blocked file), the loader
+   still fades away after 6 seconds and the page is shown. When the script
+   works, the loader is already gone by then, so this has no effect. */
+@keyframes loader-timeout {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+.loader { animation: loader-timeout 0.6s ease 6s forwards; }
+
+/* The canvas fills the screen, except for the safe areas of notched phones,
+   which stay plain black. The digit grid and its padding are drawn inside it. */
+.loader__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@supports (top: env(safe-area-inset-top)) {
+  .loader__canvas {
+    top: env(safe-area-inset-top);
+    left: env(safe-area-inset-left);
+    width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+
+/* 4. Header & navigation
+   ========================================================================== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--header-h);
+}
+
+/* See-through over the poster; it turns solid blue (with a blur for anything passing under it) once the page is
+   scrolled. It lives on a pseudo-element so the mobile menu (position: fixed) is not trapped inside the header's box. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.header.is-scrolled::before {
+  background: var(--bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--line);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+}
+
+.brand {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  transition: opacity 0.4s ease, visibility 0s;
+}
+
+/* Hidden while the big name on the first screen is in view. It keeps its space
+   so the navigation never shifts; a plain fade brings it in once the name has scrolled away. */
+.brand.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.nav__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.6vw, 2.25rem);
+}
+
+.nav__link {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 0.25s ease;
+}
+
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.15rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.nav__link:hover,
+.nav__link.is-active { color: var(--text); }
+
+.nav__link:hover::after,
+.nav__link.is-active::after { transform: scaleX(1); }
+
+.nav-toggle { display: none; }
+
+/* Phones and small tablets: full-screen menu */
+@media (max-width: 47.5rem) {
+  :root { --header-h: 4rem; }
+
+  .nav-toggle {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
+  }
+
+  .nav-toggle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.5rem;
+    height: 1px;
+    margin-top: -0.5px;
+    background: var(--text);
+    transform: translateX(-50%) translateY(-0.2rem);
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .nav-toggle span + span { transform: translateX(-50%) translateY(0.2rem); }
+
+  .nav-toggle[aria-expanded="true"] span { transform: translateX(-50%) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] span + span { transform: translateX(-50%) rotate(-45deg); }
+
+  .nav {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    padding:
+      calc(var(--header-h) + 1rem)
+      max(var(--pad), env(safe-area-inset-right))
+      max(2rem, env(safe-area-inset-bottom))
+      max(var(--pad), env(safe-area-inset-left));
+    overflow-y: auto;
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s;
+  }
+
+  .nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .nav__list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    width: 100%;
+    margin-block: auto;     /* centres vertically without clipping on short screens */
+  }
+
+  .nav__item {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    width: 100%;
+  }
+
+  /* The menu is numbered in binary, like the sections (Home is 0). main.js fills in data-bits. */
+  .nav__item::before {
+    content: attr(data-bits);
+    flex: none;
+    width: 6.25rem;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+  }
+
+  .nav__link {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 9vw, 3.25rem);
+    font-weight: 300;
+    line-height: 1.25;
+    padding-block: 0.25rem;
+  }
+
+  .nav__link::after { display: none; }
+  .nav__link.is-active { color: var(--text-2); }
+}
+
+
+/* Very narrow phones (320 px): tighter menu numbers so the longest link still fits */
+@media (max-width: 22.5rem) {
+  .nav__item { gap: 0.75rem; }
+
+  .nav__item::before {
+    width: 4.75rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .nav__link { font-size: 1.875rem; }
+}
+
+
+/* 5. Hero
+   ========================================================================== */
+/* The landing page is the poster. Its height is the height of the screen, and the picture is always as tall
+   as the hero, so the cream burst at its foot, which the name and the links sit on, scales with it. On a
+   phone the sides of the picture are cropped; on a wide screen the tile at the sides carries the rays on. */
+.hero {
+  --hero-h: max(100vh, 30rem);
+  --hero-h: max(100svh, 30rem);   /* "small viewport": stays calm when mobile browser toolbars hide */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--hero-h);
+  background: var(--bg);
+}
+
+.hero__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* A soft blue shade at the very top keeps the menu readable over the rays */
+.hero__art::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--header-h) * 1.8);
+  background: linear-gradient(var(--bg), rgba(72, 88, 147, 0));
+}
+
+.hero__fill,
+.hero__poster {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  background-repeat: no-repeat;
+}
+
+.hero__fill {
+  inset: 0;
+  background-image: url("assets/hero-fill.png");
+  background-position: center bottom;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+}
+
+/* 978 x 1200 picture: its width follows the hero's height. Its edges melt into the tile. */
+.hero__poster {
+  left: 50%;
+  height: 100%;
+  width: calc(var(--hero-h) * 0.815);
+  background-image: url("assets/hero-art.png");
+  background-position: center;
+  background-size: 100% 100%;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+
+/* The name and the links sit at the foot of the picture, on the cream burst, in the poster's blue ink */
+.hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding-bottom: max(calc(var(--hero-h) * 0.02), 0.75rem);
+  padding-bottom: max(calc(var(--hero-h) * 0.02), calc(0.75rem + env(safe-area-inset-bottom)));
+  text-align: center;
+}
+
+/* The name: weight 800 of a sans-serif, the letters drawn close together as one wordmark. Its size follows
+   the height of the hero (as the picture does) and never more than about 80% of the screen's width. */
+.hero__title {
+  flex: none;
+  max-width: 100%;
+  color: var(--bg);
+  font-family: var(--font-name);
+  font-size: min(calc(var(--hero-h) * 0.15), 21vw, 15rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  /* Tight letter-spacing also removes a little space after the last letter, which would push the name
+     slightly to the right of the centre. The same amount of padding on the right puts it back. */
+  padding-right: 0.04em;
+}
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 clamp(1.25rem, 4vw, 2.25rem);
+  margin-top: clamp(0.25rem, 1.2vh, 0.75rem);
+}
+
+.hero__links a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;   /* a comfortable tap target */
+  color: var(--bg);
+  font-size: clamp(0.9375rem, 0.85rem + 0.35vw, 1.125rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.hero__links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.55rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.hero__links a:hover::after,
+.hero__links a:focus-visible::after { transform: scaleX(1); }
+
+/* The focus ring is blue ink on the cream burst, not the page's white */
+.hero__links a:focus-visible { outline-color: var(--bg); }
+
+/* Short screens (phones on their side): a little tighter */
+@media (max-height: 30rem) {
+  :root { --header-h: 3.5rem; }
+  .hero__links a { min-height: 2.5rem; }
+}
+
+
+/* 6. Sections
+   ========================================================================== */
+.section { padding-block: clamp(4.5rem, 12vw, 9rem); }
+
+.section__layout {
+  display: grid;
+  gap: clamp(2rem, 6vw, 4.5rem);
+}
+
+.section__head {
+  --title-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  --mark-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A small binary number above each section title, in the same font as the loading
+   screen (decorative). It sits tight against the title so the two read as one unit. */
+.section__mark {
+  margin-bottom: 0.15rem;
+  /* Optical alignment: main.js measures how far the title's first letter and this number's first digit
+     start from the left edge of their boxes (as fractions of the font size). The difference is taken out
+     here, so both start at the same visible edge instead of the same box edge. */
+  margin-left: calc(var(--title-bearing, 0) * var(--title-size) - var(--mark-bearing, 0) * var(--mark-size));
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--mark-size);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  white-space: pre;
+  user-select: none;
+}
+
+.section__title {
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 56.25rem) {
+  .section__layout { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+
+  .section__head {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    align-self: start;
+  }
+}
+
+.lead {
+  max-width: 34ch;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.4rem);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.prose { margin-top: 1.75rem; }
+.prose p { max-width: 62ch; color: var(--text-2); }
+.prose p + p { margin-top: 1.25rem; }
+
+.facts {
+  display: grid;
+  gap: 1.75rem 2.5rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 36rem) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.facts dt {
+  margin-bottom: 0.25rem;
+  color: var(--text-3);
+  font-size: 0.875rem;
+}
+
+.facts dd { color: var(--text); }
+
+.text-link {
+  display: inline-block;
+  margin-top: 2.25rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: 600;
+  transition: border-color 0.3s ease;
+}
+
+.text-link:hover { border-bottom-color: var(--text); }
+
+
+/* 7. Lists
+   ========================================================================== */
+.section__body > .lead + .list,
+.section__body > .email + .list { margin-top: clamp(2rem, 5vw, 3rem); }
+
+.list { border-top: 1px solid var(--line); }
+
+.row,
+.entry {
+  padding-block: clamp(1.4rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.row {
+  display: grid;
+  align-items: start;
+  gap: 0.5rem 1.5rem;
+  transition: opacity 0.3s ease;
+}
+
+.row__main { grid-area: main; min-width: 0; }
+
+.row__title,
+.entry__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.9rem);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.row__text,
+.entry__text {
+  margin-top: 0.5rem;
+  max-width: 54ch;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+}
+
+.row__meta,
+.row__date {
+  color: var(--text-3);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.row__icon {
+  grid-area: icon;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.3rem;
+  color: var(--text-3);
+  transition: color 0.3s ease;
+}
+
+/* Work: title and description, year and type, link icon */
+.row--work {
+  grid-template-columns: minmax(0, 1fr) 1.25rem;
+  grid-template-areas:
+    "main icon"
+    "meta meta";
+}
+
+.row--work .row__meta {
+  grid-area: meta;
+  display: flex;
+  gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .row--work {
+    grid-template-columns: minmax(0, 1fr) 9rem 1.25rem;
+    grid-template-areas: "main meta icon";
+  }
+
+  .row--work .row__meta {
+    flex-direction: column;
+    gap: 0;
+    padding-top: 0.45rem;
+    text-align: right;
+  }
+}
+
+/* Notes: date, title and summary, link icon */
+.row--note {
+  grid-template-columns: minmax(0, 1fr) 1.25rem;
+  grid-template-areas:
+    "date icon"
+    "main main";
+}
+
+.row--note .row__date { grid-area: date; }
+
+@media (min-width: 40rem) {
+  .row--note {
+    grid-template-columns: 7rem minmax(0, 1fr) 1.25rem;
+    grid-template-areas: "date main icon";
+  }
+
+  .row--note .row__date { padding-top: 0.5rem; }
+}
+
+/* Social links: platform, handle, link icon */
+.row--social {
+  grid-template-columns: auto minmax(0, 1fr) 1.25rem;
+  grid-template-areas: "label handle icon";
+  align-items: center;
+  padding-block: 1.25rem;
+}
+
+.row__label { grid-area: label; font-weight: 600; }
+
+.row__handle {
+  grid-area: handle;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.row--social .row__icon { margin-top: 0; }
+
+/* Achievements: year, title, issuer */
+.entry {
+  display: grid;
+  gap: 0.35rem 2rem;
+}
+
+@media (min-width: 36rem) {
+  .entry { grid-template-columns: 6rem minmax(0, 1fr); }
+  .entry__year { padding-top: 0.4rem; }
+}
+
+.entry__year {
+  color: var(--text-3);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry__title { font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.65rem); }
+
+/* Hover: the row under the pointer stays bright, the others step back */
+@media (hover: hover) {
+  .list:hover .row { opacity: 0.4; }
+  .list .row:hover { opacity: 1; }
+
+  .row:hover .row__icon { color: var(--text); }
+}
+
+
+/* 8. Connect, footer, motion preferences
+   ========================================================================== */
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+
+.email__link {
+  border-bottom: 1px solid var(--line-strong);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 0.9rem + 3.2vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  transition: border-color 0.3s ease;
+}
+
+.email__link:hover { border-bottom-color: var(--text); }
+
+.email__copy {
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.email__copy:hover { color: var(--text); border-color: var(--text); }
+
+.footer {
+  padding-top: 2rem;
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: 0.875rem;
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.footer a { transition: color 0.3s ease; }
+.footer a:hover { color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+
+/* 9. Crosshair cursor
+   ========================================================================== */
+/* On screens with a mouse or trackpad, main.js (initCrosshair) swaps the system cursor for a faint crosshair:
+   a small plus at the pointer, a little empty space around it, then four hairlines running out to the edges
+   of the window. Over a link or a button the plus turns into a ring with a dot, and the lines step back to
+   make room for it. Touch screens and visitors without JavaScript keep the normal cursor: .xhair stays
+   hidden until main.js switches it on (html.xhair-on). */
+.xhair {
+  /* One shade for every part. It is white at low opacity, so it only ever adds a faint tint: over white text
+     it changes nothing, over grey text it lifts it slightly, and it never darkens or cuts into a letter.
+     Change the last number to make the whole crosshair stronger or fainter. */
+  --xhair-ink: rgba(244, 241, 232, 0.3);
+  --xhair-arm: 6px;     /* the plus reaches this far from its centre pixel */
+  --xhair-gap: 6px;     /* empty space between the plus (or ring) and the start of the lines */
+  --xhair-ring: 13px;   /* the ring reaches this far from the centre pixel */
+  --xhair-reach: calc(var(--xhair-arm) + var(--xhair-gap));   /* how far from the centre the lines start */
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;        /* above the loading screen, the header and the phone menu */
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+html.xhair-on .xhair { display: block; }
+.xhair.is-visible { opacity: 0.5; }
+
+/* The system cursor is hidden only while the crosshair is running (html.xhair-on). !important so that
+   the pointer hand on buttons and links is hidden as well. */
+html.xhair-on,
+html.xhair-on * { cursor: none !important; }
+
+/* Every part sits at the pointer: main.js sets --xhair-x and --xhair-y on .xhair, and the separate
+   "translate" property does the moving. That leaves "transform" free for the small animations below. */
+.xhair__ray,
+.xhair__plus,
+.xhair__ring,
+.xhair__dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: var(--xhair-x, 0px) var(--xhair-y, 0px);
+  will-change: transform, translate;
+}
+
+/* The four lines: right, left, down, up. Each is as long as the window, so wherever the pointer is
+   they reach the edge; they start --xhair-reach away from the centre pixel and are 1px thick. */
+.xhair__ray {
+  background: var(--xhair-ink);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.xhair__ray--r,
+.xhair__ray--l { width: 100vw; height: 1px; }
+
+.xhair__ray--d,
+.xhair__ray--u { width: 1px; height: 100vh; }
+
+.xhair__ray--r { transform: translateX(calc(1px + var(--xhair-reach))); }
+.xhair__ray--l { transform: translateX(calc(-100% - var(--xhair-reach))); }
+.xhair__ray--d { transform: translateY(calc(1px + var(--xhair-reach))); }
+.xhair__ray--u { transform: translateY(calc(-100% - var(--xhair-reach))); }
+
+/* The plus: one cross-shaped piece (not two bars), so the middle pixel is not tinted twice */
+.xhair__plus {
+  left: calc(-1 * var(--xhair-arm));
+  top: calc(-1 * var(--xhair-arm));
+  width: calc(2 * var(--xhair-arm) + 1px);
+  height: calc(2 * var(--xhair-arm) + 1px);
+  background: var(--xhair-ink);
+  clip-path: polygon(
+    0 var(--xhair-arm),
+    var(--xhair-arm) var(--xhair-arm),
+    var(--xhair-arm) 0,
+    calc(var(--xhair-arm) + 1px) 0,
+    calc(var(--xhair-arm) + 1px) var(--xhair-arm),
+    100% var(--xhair-arm),
+    100% calc(var(--xhair-arm) + 1px),
+    calc(var(--xhair-arm) + 1px) calc(var(--xhair-arm) + 1px),
+    calc(var(--xhair-arm) + 1px) 100%,
+    var(--xhair-arm) 100%,
+    var(--xhair-arm) calc(var(--xhair-arm) + 1px),
+    0 calc(var(--xhair-arm) + 1px)
+  );
+  transition: transform 0.3s var(--ease-out), opacity 0.2s ease;
+}
+
+/* The ring and the dot: only there over links and buttons */
+.xhair__ring {
+  left: calc(-1 * var(--xhair-ring));
+  top: calc(-1 * var(--xhair-ring));
+  width: calc(2 * var(--xhair-ring) + 1px);
+  height: calc(2 * var(--xhair-ring) + 1px);
+  border: 1px solid var(--xhair-ink);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: transform 0.3s var(--ease-out), opacity 0.2s ease;
+}
+
+.xhair__dot {
+  left: -1px;
+  top: -1px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--xhair-ink);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: transform 0.3s var(--ease-out), opacity 0.2s ease;
+}
+
+/* Over something clickable: the plus melts away, the ring and dot appear, the lines make room.
+   While the button is held down the ring tightens a little. */
+.xhair.is-link { --xhair-reach: calc(var(--xhair-ring) + var(--xhair-gap)); }
+
+.xhair.is-link .xhair__plus {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.xhair.is-link .xhair__ring,
+.xhair.is-link .xhair__dot {
+  opacity: 1;
+  transform: none;
+}
+
+.xhair.is-link.is-down { --xhair-reach: calc(var(--xhair-ring) * 0.78 + var(--xhair-gap)); }
+.xhair.is-link.is-down .xhair__ring { transform: scale(0.78); }
+
+@media print {
+  .xhair { display: none !important; }
+}
