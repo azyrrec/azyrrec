@@ -461,18 +461,20 @@ svg { display: block; }
 
 .hero__fill {
   inset: 0;
-  background-image: url("assets/hero-fill.png");
+  background-image: url("assets/hero-fill.svg");
   background-position: center bottom;
   background-size: auto 100%;
   background-repeat: repeat-x;
 }
 
-/* 978 x 1200 picture: its width follows the hero's height. Its edges melt into the tile. */
+/* 978 x 1200 vector picture (cream shapes on the page blue): its width follows the hero's height, and it stays
+   sharp at any zoom or screen density. Its edges melt into the tile. */
 .hero__poster {
   left: 50%;
   height: 100%;
   width: calc(var(--hero-h) * 0.815);
-  background-image: url("assets/hero-art.png");
+  background-color: var(--bg);   /* solid backing, so the side tile never shows through the picture */
+  background-image: url("assets/hero-art.svg");
   background-position: center;
   background-size: 100% 100%;
   transform: translateX(-50%);
