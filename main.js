@@ -163,6 +163,7 @@
     const duration = reducedMotion ? LOADER_MS_REDUCED : LOADER_MS;
     const flipLength = reducedMotion ? 0 : FLIP_MS / duration; // as a fraction of the loading time
     const showGrid = Boolean(ctx);
+    const gridInk = getComputedStyle(root).getPropertyValue('--text').trim() || '#ffffff';
 
     let width = 0;
     let height = 0;
@@ -232,7 +233,7 @@
       ctx.font = grid.fontSize + 'px ' + GRID_FONT;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = gridInk;
 
       const { cols, xs, ys, count } = grid;
       const zeros = [];
@@ -380,11 +381,14 @@
     const cue = document.querySelector('.scroll-cue__inner');
     const brand = document.querySelector('.brand');
     const heroTitle = document.querySelector('.hero__title');
+    const hero = document.querySelector('.hero');
     let ticking = false;
 
     function update() {
       ticking = false;
       header.classList.toggle('is-scrolled', window.scrollY > 8);
+      // Once the landing page has scrolled by, the header takes the section colours
+      if (hero) header.classList.toggle('is-past-hero', hero.getBoundingClientRect().bottom <= header.offsetHeight);
 
       // The name in the header only appears once the big name has scrolled up out of sight
       if (brand && heroTitle) {
@@ -447,6 +451,28 @@
       const section = document.querySelector(link.getAttribute('href'));
       const mark = section && section.querySelector('.section__mark');
       if (mark) mark.textContent = bits;
+    });
+  }
+
+
+  // Dark theme switch. The choice is remembered for the next visit.
+  function initTheme() {
+    const button = document.getElementById('theme-toggle');
+    if (!button) return;
+    const meta = document.querySelector('meta[name="theme-color"]');
+
+    const apply = (dark) => {
+      if (dark) root.dataset.theme = 'dark';
+      else delete root.dataset.theme;
+      button.setAttribute('aria-checked', String(dark));
+      if (meta) meta.content = dark ? '#e8822a' : '#485893';
+    };
+
+    apply(root.dataset.theme === 'dark');
+    button.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      apply(dark);
+      try { window.localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (err) { /* storage blocked */ }
     });
   }
 
@@ -671,7 +697,7 @@
   if (!window.location.hash) window.scrollTo(0, 0);
 
   // Each step is isolated: if one fails, the others (and the loader) still run.
-  [initNavigation, initSectionNumbers, initLabelAlignment, initCopyEmail, setFooterYear, initCrosshair].forEach((step) => {
+  [initTheme, initNavigation, initSectionNumbers, initLabelAlignment, initCopyEmail, setFooterYear, initCrosshair].forEach((step) => {
     try { step(); } catch (err) { console.error(err); }
   });
 
