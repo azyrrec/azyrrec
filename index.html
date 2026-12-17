@@ -7,7 +7,9 @@
   <title>Azyrrec's Portfolio</title>
   <meta name="description" content="Undergraduate student majoring in computer science.">
   <meta name="theme-color" content="#485893">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
+  <!-- Apply a saved dark theme before the page paints, so it never flashes light first -->
+  <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 
   <!-- Open Graph (link previews). Replace the URL with your own after publishing. -->
   <meta property="og:type" content="website">
@@ -31,7 +33,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&family=Noto+Serif+Display:wght@300;400&display=swap">
     <!-- If JavaScript is switched off, skip the loading screen and show the page. -->
     <style>
-      .loader { display: none !important; }
+      .loader, .theme-toggle { display: none !important; }
     </style>
   </noscript>
 </head>
@@ -79,10 +81,6 @@
     <div class="container header__inner">
       <a class="brand" href="#home">Azyrrec</a>
 
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-        <span></span><span></span>
-      </button>
-
       <nav class="nav" id="site-nav" aria-label="Primary">
         <ul class="nav__list">
           <li class="nav__item"><a class="nav__link" href="#home">Home</a></li>
@@ -93,6 +91,12 @@
           <li class="nav__item"><a class="nav__link" href="#connect">Connect</a></li>
         </ul>
       </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark theme" title="Dark theme"></button>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
     </div>
   </header>
 
