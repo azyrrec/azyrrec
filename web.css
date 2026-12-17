@@ -46,8 +46,45 @@ pre *, code *,
   --header-h: 4.25rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* Colours used past the landing page: its cream as the background, its blue as the ink */
+  --paper: #e8e5db;
+  --ink: #485893;
+  --ink-2: #3b4875;
+  --ink-3: #4a5888;
+
+  color-scheme: light;
+}
+
+/* Dark theme: whites become black, blues become orange */
+:root[data-theme="dark"] {
+  --bg: #e8822a;
+  --text: #000000;
+  --text-2: #140b03;
+  --text-3: #221306;
+  --line: rgba(0, 0, 0, 0.18);
+  --line-strong: rgba(0, 0, 0, 0.4);
+  --paper: #000000;
+  --ink: #e8822a;
+  --ink-2: #f2a866;
+  --ink-3: #d27a2e;
   color-scheme: dark;
 }
+
+/* Everything past the landing page swaps to the paper and ink colours */
+.section,
+.footer,
+.header.is-past-hero {
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --line: color-mix(in srgb, var(--ink) 22%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 45%, transparent);
+  color: var(--text);
+}
+
+.section,
+.footer { background: var(--bg); }
 
 
 /* 2. Base
@@ -63,7 +100,7 @@ html {
   scroll-padding-top: calc(var(--header-h) + 1rem);
   scrollbar-gutter: stable;           /* the page never shifts sideways when the scrollbar appears */
   scrollbar-width: thin;
-  scrollbar-color: rgba(244, 241, 232, 0.45) #485893;   /* a slim scrollbar that matches the theme */
+  scrollbar-color: var(--ink) var(--paper);   /* a slim scrollbar that matches the theme */
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -73,7 +110,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -259,6 +296,7 @@ svg { display: block; }
 }
 
 .brand {
+  margin-right: auto;
   position: relative;
   z-index: 2;
   font-family: var(--font-display);
@@ -312,6 +350,43 @@ svg { display: block; }
 .nav__link.is-active::after { transform: scaleX(1); }
 
 .nav-toggle { display: none; }
+
+/* Dark theme switch: a small pill with a sliding dot */
+.theme-toggle {
+  position: relative;
+  z-index: 2;          /* stays usable above the phone menu */
+  flex: none;
+  width: 3rem;
+  height: 2.75rem;
+  color: var(--text);
+}
+
+.theme-toggle::before,
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-radius: 999px;
+}
+
+.theme-toggle::before {
+  left: 0;
+  width: 3rem;
+  height: 1.5rem;
+  margin-top: -0.75rem;
+  border: 1.5px solid;
+}
+
+.theme-toggle::after {
+  left: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  background: currentColor;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.theme-toggle[aria-checked="true"]::after { transform: translateX(1.5rem); }
 
 /* Phones and small tablets: full-screen menu */
 @media (max-width: 47.5rem) {
@@ -448,8 +523,22 @@ svg { display: block; }
   position: absolute;
   inset: 0 0 auto 0;
   height: calc(var(--header-h) * 1.8);
-  background: linear-gradient(var(--bg), rgba(72, 88, 147, 0));
+  background: linear-gradient(var(--bg), transparent);
 }
+
+/* The foot of the poster settles into the colour of the sections below, so there is no seam */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: 1.5rem;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .hero__fill { background-image: url("assets/hero-fill-dark.svg"); }
+:root[data-theme="dark"] .hero__poster { background-image: url("assets/hero-art-dark.svg"); }
 
 .hero__fill,
 .hero__poster {
@@ -877,7 +966,8 @@ svg { display: block; }
   /* One shade for every part. It is white at low opacity, so it only ever adds a faint tint: over white text
      it changes nothing, over grey text it lifts it slightly, and it never darkens or cuts into a letter.
      Change the last number to make the whole crosshair stronger or fainter. */
-  --xhair-ink: rgba(244, 241, 232, 0.3);
+  --xhair-ink: #ffffff;
+  mix-blend-mode: difference;   /* stays visible on cream, blue, orange and black */
   --xhair-arm: 6px;     /* the plus reaches this far from its centre pixel */
   --xhair-gap: 6px;     /* empty space between the plus (or ring) and the start of the lines */
   --xhair-ring: 13px;   /* the ring reaches this far from the centre pixel */
@@ -894,7 +984,7 @@ svg { display: block; }
 }
 
 html.xhair-on .xhair { display: block; }
-.xhair.is-visible { opacity: 0.5; }
+.xhair.is-visible { opacity: 0.35; }
 
 /* The system cursor is hidden only while the crosshair is running (html.xhair-on). !important so that
    the pointer hand on buttons and links is hidden as well. */
